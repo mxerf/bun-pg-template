@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+data/*.xlsx
+data/*.csv
+!data/.gitkeep
+postgres_data/
+backups/
+*.sql.gz
+.DS_Store
