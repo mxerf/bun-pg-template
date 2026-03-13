@@ -1,5 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
 import { createMiddleware } from "hono/factory";
-import { timingSafeEqual } from "crypto";
 import { env } from "../lib/env";
 
 const PUBLIC_PATHS = ["/health", "/docs", "/doc"];
@@ -12,13 +12,12 @@ function safeCompare(a: string, b: string): boolean {
 export const auth = createMiddleware(async (c, next) => {
   const path = c.req.path;
 
-  if (PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"))) {
+  if (PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) {
     return next();
   }
 
   const apiKey =
-    c.req.header("x-api-key") ||
-    c.req.header("authorization")?.replace(/^Bearer\s+/i, "");
+    c.req.header("x-api-key") || c.req.header("authorization")?.replace(/^Bearer\s+/i, "");
 
   if (!apiKey || !safeCompare(apiKey, env.API_KEY)) {
     return c.json(

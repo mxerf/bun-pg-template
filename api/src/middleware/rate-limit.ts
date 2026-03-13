@@ -13,9 +13,7 @@ setInterval(() => {
 
 export const rateLimit = createMiddleware(async (c, next) => {
   const forwarded = c.req.header("x-forwarded-for");
-  const key = forwarded
-    ? forwarded.split(",")[0].trim()
-    : c.req.header("x-real-ip") || "unknown";
+  const key = forwarded ? forwarded.split(",")[0].trim() : c.req.header("x-real-ip") || "unknown";
 
   const now = Date.now();
   const windowMs = env.RATE_LIMIT_WINDOW * 1000;
@@ -33,10 +31,7 @@ export const rateLimit = createMiddleware(async (c, next) => {
   const remaining = Math.max(0, env.RATE_LIMIT_MAX - entry.count);
   c.header("X-RateLimit-Limit", String(env.RATE_LIMIT_MAX));
   c.header("X-RateLimit-Remaining", String(remaining));
-  c.header(
-    "X-RateLimit-Reset",
-    String(Math.ceil(entry.resetAt / 1000)),
-  );
+  c.header("X-RateLimit-Reset", String(Math.ceil(entry.resetAt / 1000)));
 
   if (entry.count >= env.RATE_LIMIT_MAX) {
     return c.json(

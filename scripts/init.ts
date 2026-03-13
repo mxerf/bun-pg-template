@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync, existsSync } from "fs";
-import { join } from "path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "..");
 const ENV_EXAMPLE = join(ROOT, ".env.example");
@@ -30,10 +30,7 @@ async function main() {
   const pgPort = env.match(/POSTGRES_PORT=(.*)/)?.[1] || "6432";
   const databaseUrl = `postgresql://${pgUser}:${pgPassword}@${pgHost}:${pgPort}/${pgDb}`;
 
-  env = env.replace(
-    /POSTGRES_PASSWORD=.*/,
-    `POSTGRES_PASSWORD=${pgPassword}`,
-  );
+  env = env.replace(/POSTGRES_PASSWORD=.*/, `POSTGRES_PASSWORD=${pgPassword}`);
   env = env.replace(/API_KEY=.*/, `API_KEY=${apiKey}`);
   env = env.replace(/DATABASE_URL=.*/, `DATABASE_URL=${databaseUrl}`);
 

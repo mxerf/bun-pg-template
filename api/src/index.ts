@@ -1,18 +1,20 @@
-import { OpenAPIHono } from "@hono/zod-openapi";
 import { swaggerUI } from "@hono/swagger-ui";
-import { secureHeaders } from "hono/secure-headers";
+import { OpenAPIHono } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
+import { disconnect, waitForConnection } from "./db";
 import { env } from "./lib/env";
 import { logger } from "./lib/logger";
-import { requestId } from "./middleware/request-id";
+import type { AppEnv } from "./lib/types";
 import { auth } from "./middleware/auth";
-import { rateLimit } from "./middleware/rate-limit";
 import { errorHandler } from "./middleware/error-handler";
-import { waitForConnection, disconnect } from "./db";
-import healthRoutes from "./routes/health";
+import { rateLimit } from "./middleware/rate-limit";
+import { requestId } from "./middleware/request-id";
 import exampleRoutes from "./routes/example";
+import healthRoutes from "./routes/health";
+import metadataRoutes from "./routes/metadata";
 
-const app = new OpenAPIHono({
+const app = new OpenAPIHono<AppEnv>({
   defaultHook: (result, c) => {
     if (!result.success) {
       return c.json(
@@ -46,9 +48,7 @@ app.use("*", secureHeaders());
 app.use(
   "*",
   cors({
-    origin: env.CORS_ORIGIN
-      ? env.CORS_ORIGIN.split(",").map((o) => o.trim())
-      : [],
+    origin: env.CORS_ORIGIN ? env.CORS_ORIGIN.split(",").map((o) => o.trim()) : [],
   }),
 );
 app.use("*", rateLimit);
@@ -60,6 +60,7 @@ app.onError(errorHandler);
 // --- Routes ---
 app.route("/", healthRoutes);
 app.route("/", exampleRoutes);
+app.route("/", metadataRoutes);
 
 // --- OpenAPI docs ---
 app.doc("/doc", {

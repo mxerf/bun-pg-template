@@ -1,5 +1,4 @@
-import { readFileSync } from "fs";
-import { join } from "path";
+import { join } from "node:path";
 import * as XLSX from "xlsx";
 
 // Usage: bun scripts/import.ts <path-to-file.xlsx>

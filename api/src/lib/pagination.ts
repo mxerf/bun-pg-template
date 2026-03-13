@@ -15,11 +15,7 @@ export function parsePagination(query: PaginationQuery) {
   };
 }
 
-export function paginatedResponse<T>(
-  data: T[],
-  total: number,
-  query: PaginationQuery,
-) {
+export function paginatedResponse<T>(data: T[], total: number, query: PaginationQuery) {
   const { page, perPage } = query;
   return {
     data,

@@ -1,7 +1,8 @@
-import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { sql } from "../db";
+import type { AppEnv } from "../lib/types";
 
-const app = new OpenAPIHono();
+const app = new OpenAPIHono<AppEnv>();
 
 const healthRoute = createRoute({
   method: "get",
@@ -43,19 +44,25 @@ app.openapi(healthRoute, async (c) => {
 
   try {
     await sql`SELECT 1`;
-    return c.json({
-      status: "ok",
-      db: "connected",
-      uptime,
-      version,
-    }, 200);
+    return c.json(
+      {
+        status: "ok",
+        db: "connected",
+        uptime,
+        version,
+      },
+      200,
+    );
   } catch {
-    return c.json({
-      status: "error",
-      db: "disconnected",
-      uptime,
-      version,
-    }, 503);
+    return c.json(
+      {
+        status: "error",
+        db: "disconnected",
+        uptime,
+        version,
+      },
+      503,
+    );
   }
 });
 

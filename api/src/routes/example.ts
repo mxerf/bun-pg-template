@@ -1,10 +1,11 @@
-import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi";
-import { eq, count } from "drizzle-orm";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { count, eq } from "drizzle-orm";
 import { db } from "../db";
 import { items } from "../db/schema";
-import { paginationQuery, parsePagination, paginatedResponse } from "../lib/pagination";
+import { paginatedResponse, paginationQuery, parsePagination } from "../lib/pagination";
+import type { AppEnv } from "../lib/types";
 
-const app = new OpenAPIHono();
+const app = new OpenAPIHono<AppEnv>();
 
 // --- Schemas ---
 

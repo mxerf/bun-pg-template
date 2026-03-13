@@ -34,12 +34,9 @@ function log(level: LogLevel, msg: string, extra?: Record<string, unknown>) {
 }
 
 export const logger = {
-  info: (msg: string, extra?: Record<string, unknown>) =>
-    log("info", msg, extra),
-  warn: (msg: string, extra?: Record<string, unknown>) =>
-    log("warn", msg, extra),
-  error: (msg: string, extra?: Record<string, unknown>) =>
-    log("error", msg, extra),
+  info: (msg: string, extra?: Record<string, unknown>) => log("info", msg, extra),
+  warn: (msg: string, extra?: Record<string, unknown>) => log("warn", msg, extra),
+  error: (msg: string, extra?: Record<string, unknown>) => log("error", msg, extra),
   debug: (msg: string, extra?: Record<string, unknown>) => {
     if (env.NODE_ENV !== "production") log("debug", msg, extra);
   },

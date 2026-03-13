@@ -12,9 +12,7 @@ const envSchema = z.object({
   // API
   API_PORT: z.coerce.number().default(3000),
   API_KEY: z.string().min(1),
-  NODE_ENV: z
-    .enum(["development", "production", "test"])
-    .default("development"),
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   CORS_ORIGIN: z.string().default(""),
 
   // Rate Limiting
