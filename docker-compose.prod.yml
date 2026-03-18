@@ -20,6 +20,9 @@ services:
     build: ./api
     ports:
       - "127.0.0.1:${API_PORT:-3000}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-app_db}
       API_PORT: 3000

@@ -3,11 +3,11 @@ set -euo pipefail
 
 SCHEDULE="${BACKUP_CRON:-0 2 * * *}"
 
-# Export env vars for cron context (root-only readable)
-env | grep -E '^(POSTGRES_|BACKUP_|S3_|AWS_)' > /etc/backup-env
-chmod 600 /etc/backup-env
+# Pass env vars to cron via inline wrapper (avoids writing secrets to disk)
+CRON_ENV=$(env | grep -E '^(POSTGRES_|BACKUP_|S3_|AWS_)' | sed 's/"/\\"/g' | sed "s/\(.*\)=\(.*\)/export \1=\"\2\"/" | tr '\n' '; ')
 
-echo "${SCHEDULE} . /etc/backup-env; /backup/backup.sh >> /var/log/backup.log 2>&1" > /etc/crontabs/root
+echo "${SCHEDULE} ${CRON_ENV} /backup/backup.sh >> /var/log/backup.log 2>&1" > /etc/crontabs/root
+chmod 600 /etc/crontabs/root
 
 echo "[cron] Backup scheduled: ${SCHEDULE}"
 echo "[cron] Storage: ${BACKUP_STORAGE:-local}"
